@@ -1,6 +1,9 @@
 from fastapi import FastAPI, HTTPException, Depends, status, Form, File, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 from pydantic import BaseModel
 from typing import Optional, List
 import uvicorn
@@ -441,6 +444,10 @@ error_monitor = ErrorMonitorStub()
 # Monitoring functions moved to earlier in file
 
 app = FastAPI()
+
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
@@ -969,6 +976,7 @@ async def register(username: str = Form(...), password: str = Form(...), email: 
         raise HTTPException(status_code=500, detail=f"Registration failed: {str(e)}")
 
 @app.post("/token", response_model=Token)
+@limiter.limit("5/minute")
 async def login(form_data: OAuth2PasswordRequestForm = Depends(), request: Request = None):
     # Log login attempt
     client_ip = request.client.host if request and request.client else "unknown"
@@ -1034,6 +1042,7 @@ class LoginRequest(BaseModel):
     password: str
 
 @app.post("/login", response_model=Token)
+@limiter.limit("5/minute")
 async def login_alias(login_data: LoginRequest, request: Request = None):
     """User login - alias for /token endpoint (mobile app compatibility)"""
     # Create OAuth2PasswordRequestForm-like object

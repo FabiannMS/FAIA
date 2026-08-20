@@ -100,3 +100,57 @@ These are real issues but out of scope for graduation submission:
 | `eaa7e90` | Remove student ID from all public-facing files |
 | `f51e90f` | Remove hardcoded admin credentials, fix CORS wildcard defaults |
 | `a188bd1` | Remove test credentials, fix SQL trigger NULL bug, clean paths, update psutil |
+
+---
+
+## Third Review — GitHub Copilot Comparative Audit (2026-08-20)
+
+Conducted as part of a cross-project audit comparing FAIA against PharmaFlow.
+
+### Issue 1 — Missing Rate Limiting on Auth Endpoints
+**Severity:** HIGH
+**Finding:** `/token` and `/login` had no brute-force protection.
+**Fix Applied:** Added `slowapi==0.1.9` rate limiter — 5 requests/minute per IP on both endpoints.
+**Status:** ✅ Fixed (commit pending)
+
+---
+
+### Issue 2 — Password Hashing: SHA256+salt instead of bcrypt
+**Severity:** LOW (demo context)
+**Finding:** `hash_password()` uses `hashlib.sha256(salt + password)`. SHA256 is fast by design, making it weaker against GPU-based brute force compared to bcrypt (which has a configurable cost factor).
+
+**Current code (`backend_service.py`):**
+```python
+def hash_password(password: str, salt: str) -> str:
+    return hashlib.sha256((salt + password).encode()).hexdigest()
+```
+
+**How to migrate to bcrypt for production:**
+```python
+import bcrypt
+
+def hash_password(password: str) -> str:
+    # salt is generated internally by bcrypt — no separate salt column needed
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=12)).decode()
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode(), hashed.encode())
+```
+
+**Migration steps:**
+1. Update `hash_password` and `verify_password` in `backend_service.py`
+2. Remove `password_salt` column from `users` table (bcrypt stores salt internally in the hash)
+3. Re-run `seed_users.py` or reset all passwords — existing SHA256 hashes are not compatible
+4. Remove `hashlib` import if no longer used elsewhere
+
+**Why not done now:** Switching hashing breaks all existing passwords in the demo DB. For this portfolio demo, SHA256+random salt is acceptable. `bcrypt==5.0.0` is already in `requirements.txt` for when this migration is done.
+
+**Status:** ⬜ Documented, not yet implemented (acceptable for demo)
+
+---
+
+### Issue 3 — token_limits Concurrency
+**Severity:** LOW
+**Finding:** Copilot flagged potential race condition on token quota updates.
+**Verified:** `update_token_usage()` uses `engine.begin()` with a single atomic `UPDATE ... SET used_tokens = used_tokens + N` — this is inherently safe as a single SQL statement. No separate read-then-write pattern exists.
+**Status:** ✅ Already safe — no change needed
