@@ -238,6 +238,12 @@ All AI behavior, RAG settings, prompts, and moderation rules are in `backend/con
 
 ---
 
+## Related Projects
+
+- [PharmaFlow](https://github.com/ahmedmoh100/Pharmaflow) — Production-grade pharmacy chain ERP/POS for Saudi Arabia. ZATCA Phase 1 compliance, multi-branch, bilingual AR/EN, 259 tests. FastAPI + Next.js + TypeScript.
+
+---
+
 ## License
 
 MIT License — see [LICENSE](LICENSE)
