@@ -18,6 +18,14 @@ Built as a graduation project at Future University of Sudan by Ahmed Mahmoud Ham
 
 ---
 
+## Screenshots
+
+| Chat Interface | Chat Menu | Admin Panel |
+|---------------|-----------|-------------|
+| ![Chat](screenshots/chat.png) | ![Menu](screenshots/menu.png) | ![Admin](screenshots/admin.png) |
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
