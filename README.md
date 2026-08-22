@@ -260,5 +260,4 @@ MIT License — see [LICENSE](LICENSE)
 
 ## Author
 
-Ahmed Mahmoud Hamza
-IT Graduate, Future University of Sudan
+Ahmed Mahmoud Hamza — GitHub: [ahmedmoh100](https://github.com/ahmedmoh100)
