@@ -370,8 +370,8 @@ class FAIAWebApp {
 
         // Update logo based on theme
         const logoPath = this.currentTheme === 'dark'
-            ? '/static/images/faia-logo-dark.png'
-            : '/static/images/faia-logo.png';
+            ? '/static/images/veltrix-logo-dark.jpg'
+            : '/static/images/veltrix-logo.jpg';
 
         if (this.logoImage) this.logoImage.src = logoPath;
         if (this.welcomeLogo) this.welcomeLogo.src = logoPath;

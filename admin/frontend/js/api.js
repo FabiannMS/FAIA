@@ -1,4 +1,4 @@
-const API_BASE = window.ADMIN_API_BASE || (localStorage.getItem('ADMIN_API_BASE') || 'http://localhost:8001');
+const API_BASE = window.ADMIN_API_BASE || (localStorage.getItem('ADMIN_API_BASE') || '');
 
 function setToken(token) {
   localStorage.setItem('ADMIN_TOKEN', token);
